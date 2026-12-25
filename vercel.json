@@ -1,0 +1,6 @@
+{
+  "rewrites": [
+    { "source": "/w/(.*)", "destination": "/index.html" },
+    { "source": "/send", "destination": "/index.html" }
+  ]
+}
