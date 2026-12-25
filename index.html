@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#060a16" />
+    <title>Jingle Bell — Merry Christmas</title>
+    <meta name="description" content="Light the village lantern, decorate the Christmas tree, and summon Santa Claus riding across the starry sky with his white reindeer." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <!-- Full-bleed WebGL 3D Canvas -->
+    <canvas id="scene-canvas" class="scene-canvas" aria-label="Interactive 3D Merry Christmas winter village"></canvas>
+
+    <!-- Subtle top & bottom gradient scrims for legible typography -->
+    <div class="scrim scrim-top" aria-hidden="true"></div>
+    <div id="scrim-bottom" class="scrim scrim-bottom" aria-hidden="true"></div>
+
+    <!-- Stage 0: Preload Splash -->
+    <div id="splash" class="splash" role="status" aria-label="Loading Christmas experience">
+      <div class="splash-inner">
+        <div class="splash-badge" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" class="bell-icon">
+            <path
+              d="M12 3a1.5 1.5 0 0 1 1.5 1.5v.35A6.5 6.5 0 0 1 18.5 11v4.2l1.45 1.95a1 1 0 0 1-.8 1.6H4.85a1 1 0 0 1-.8-1.6L5.5 15.2V11a6.5 6.5 0 0 1 5-6.15V4.5A1.5 1.5 0 0 1 12 3Z"
+              fill="url(#goldBell)"
+            />
+            <path d="M9.6 19.5a2.4 2.4 0 0 0 4.8 0" stroke="#ffd59a" stroke-width="1.6" stroke-linecap="round" />
+            <defs>
+              <linearGradient id="goldBell" x1="4" y1="3" x2="20" y2="19" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#ffe4b0" />
+                <stop offset="1" stop-color="#f2a33a" />
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <p class="splash-brand">Jingle Bell <span>· presents</span></p>
+      </div>
+      <div class="splash-bar-track" aria-hidden="true">
+        <div id="splash-bar" class="splash-bar"></div>
+      </div>
+    </div>
+
+    <!-- Persistent Top Chrome -->
+    <header class="top-chrome">
+      <button
+        id="edit-name-btn"
+        class="edit-name-btn"
+        type="button"
+        aria-label="Change sender name"
+        title="Change name"
+      >
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 20h9" />
+          <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" />
+        </svg>
+        <span id="edit-name-label">Name</span>
+      </button>
+
+      <div class="brand-chip">
+        <span class="brand-dot" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="M12 2.5L14.2 8.2L20.3 8.5L15.5 12.2L17.1 18.1L12 14.7L6.9 18.1L8.5 12.2L3.7 8.5L9.8 8.2L12 2.5Z" fill="#ffd59a" />
+          </svg>
+        </span>
+        <span class="brand-text">Jingle Bell</span>
+      </div>
+
+      <button
+        id="sound-toggle"
+        class="sound-toggle"
+        type="button"
+        aria-label="Turn sound off"
+        aria-pressed="true"
+      >
+        <svg id="icon-sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M11 5 6 9H3v6h3l5 4V5Z" />
+          <path d="M15.5 8.5a5 5 0 0 1 0 7" />
+          <path d="M18.8 5.5a9.2 9.2 0 0 1 0 13" />
+        </svg>
+        <svg id="icon-sound-off" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M11 5 6 9H3v6h3l5 4V5Z" />
+          <path d="m22 9-6 6" />
+          <path d="m16 9 6 6" />
+        </svg>
+      </button>
+    </header>
+
+    <!-- Sender subtitle pill when viewing a personalized greeting -->
+    <div id="stage-caption" class="stage-caption" aria-live="polite"></div>
+
+    <!-- Full-viewport accessible tap target for interactive stages 1-3 -->
+    <button
+      id="tap-surface"
+      class="tap-surface hidden"
+      type="button"
+      aria-label="Tap to light the lantern"
+    ></button>
+
+    <!-- 3D-tracked "Tap here" callout anchored to the active target object -->
+    <div id="tap-callout" class="tap-callout hidden" aria-hidden="true">
+      <div class="hint-pill">
+        <span class="hint-hand">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#2a1600" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 11V4.5a1.5 1.5 0 0 1 3 0V10" />
+            <path d="M15 9.5a1.5 1.5 0 0 1 3 0V11" />
+            <path d="M18 11.5a1.5 1.5 0 0 1 3 0V14a7 7 0 0 1-7 7h-1.2a6 6 0 0 1-4.8-2.4l-2.6-3.5a1.6 1.6 0 0 1 2.4-2.1L12 16" />
+          </svg>
+        </span>
+        <span id="hint-label" class="hint-label">Tap here</span>
+      </div>
+      <div class="hint-stem"></div>
+      <div class="hint-target">
+        <span class="hint-glow"></span>
+        <span class="hint-ring"></span>
+      </div>
+    </div>
+
+    <!-- Stage 4: Finale Bottom CTA Overlay -->
+    <footer id="finale-overlay" class="finale-overlay hidden">
+      <div class="finale-actions">
+        <div class="cta-wrap">
+          <span class="cta-ripple cta-ripple-1" aria-hidden="true"></span>
+          <span class="cta-ripple cta-ripple-2" aria-hidden="true"></span>
+          <button id="primary-cta" class="primary-cta" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="18" cy="5" r="3" />
+              <circle cx="6" cy="12" r="3" />
+              <circle cx="18" cy="19" r="3" />
+              <path d="m8.6 13.5 6.8 4" />
+              <path d="m15.4 6.5-6.8 4" />
+            </svg>
+            <span id="primary-cta-text">Add your name &amp; share</span>
+          </button>
+        </div>
+
+        <button id="cam-toggle" class="secondary-cta cam-toggle hidden" type="button">
+          Chase Santa view
+        </button>
+        <button id="secondary-cta" class="secondary-cta" type="button">
+          Watch again
+        </button>
+      </div>
+    </footer>
+
+    <!-- Personalization Modal / Send Screen -->
+    <section id="send-overlay" class="send-overlay hidden" aria-label="Personalize your Christmas wish">
+      <form id="send-form" class="send-form">
+        <label for="sender-input" class="send-label">Your name</label>
+        <input
+          id="sender-input"
+          class="send-input"
+          type="text"
+          maxlength="28"
+          placeholder="Type your name"
+          autocomplete="given-name"
+          enterkeyhint="go"
+        />
+        <div class="send-buttons">
+          <button id="send-continue" class="primary-cta send-continue" type="submit" disabled>
+            <span>Continue</span>
+          </button>
+          <button id="send-cancel" class="secondary-cta" type="button">
+            Back to scene
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>
