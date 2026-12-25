@@ -1,0 +1,9 @@
+[[redirects]]
+  from = "/w/*"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/send"
+  to = "/index.html"
+  status = 200
